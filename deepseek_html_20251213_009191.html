@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔥 Eğlenceli Soru Oyunu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .game-container {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            width: 100%;
+            max-width: 500px;
+            animation: fadeIn 0.8s ease;
+        }
+        
+        .header {
+            background: linear-gradient(90deg, #ff7e5f, #feb47b);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            padding: 30px;
+        }
+        
+        .card-area {
+            background: linear-gradient(145deg, #f0f4ff, #ffffff);
+            border-radius: 20px;
+            padding: 40px 25px;
+            margin-bottom: 30px;
+            border: 3px solid #e6e9ff;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+        
+        .card-area:hover {
+            transform: translateY(-5px);
+        }
+        
+        .question {
+            font-size: 1.6rem;
+            text-align: center;
+            line-height: 1.5;
+            color: #333;
+            animation: slideUp 0.5s ease;
+        }
+        
+        .empty-question {
+            color: #888;
+            font-style: italic;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .draw-btn {
+            background: linear-gradient(90deg, #36D1DC, #5B86E5);
+            color: white;
+            box-shadow: 0 5px 15px rgba(91, 134, 229, 0.4);
+        }
+        
+        .draw-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(91, 134, 229, 0.6);
+        }
+        
+        .draw-btn:active {
+            transform: translateY(-1px);
+        }
+        
+        .reset-btn {
+            background: #f1f3f9;
+            color: #555;
+            border: 2px solid #e0e5ff;
+        }
+        
+        .reset-btn:hover {
+            background: #e8ebff;
+            transform: translateY(-3px);
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: #5B86E5;
+            animation: countUp 0.5s ease;
+        }
+        
+        .stat-label {
+            color: #777;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        
+        .history {
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 20px;
+        }
+        
+        .history-title {
+            color: #5B86E5;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .history-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #e8ebff;
+            font-size: 0.95rem;
+            color: #555;
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        .empty-history {
+            text-align: center;
+            color: #aaa;
+            font-style: italic;
+            padding: 20px;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #aaa;
+            font-size: 0.9rem;
+            border-top: 1px solid #f0f0f0;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes countUp {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        
+        @keyframes cardFlip {
+            0% { transform: rotateY(0); }
+            50% { transform: rotateY(90deg); }
+            100% { transform: rotateY(0); }
+        }
+        
+        .card-flip {
+            animation: cardFlip 0.6s ease;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #36D1DC, #5B86E5);
+            border-radius: 10px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 600px) {
+            .game-container {
+                margin: 10px;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .question {
+                font-size: 1.4rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🔥 Soru Oyunu</h1>
+            <p class="subtitle">Kart çek, soruyu oku, ortamı hareketlendir!</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="card-area" id="cardArea">
+                <div class="question empty-question" id="questionText">
+                    "ÇEK" butonuna basarak ilk soruyu çek!
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="btn draw-btn" id="drawBtn">
+                    <span>🎯</span> KART ÇEK
+                </button>
+                <button class="btn reset-btn" id="resetBtn">
+                    <span>🔄</span> SIFIRLA
+                </button>
+            </div>
+            
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-number" id="remainingCards">15</div>
+                    <div class="stat-label">Kalan Kart</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number" id="drawnCards">0</div>
+                    <div class="stat-label">Çekilen Kart</div>
+                </div>
+            </div>
+            
+            <div class="history">
+                <div class="history-title">
+                    <span>📝</span> Son Sorular
+                </div>
+                <div class="history-list" id="historyList">
+                    <div class="empty-history">Henüz soru çekilmedi</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Çekilen kartlar bir daha gelmez • Tüm kartlar bitince sıfırla</p>
+        </div>
+    </div>
+
+    <script>
+        // Eğlenceli ve ortamı kızıştıracak sorular
+        const questions = [
+            "Aramızda en çok boş konuşan kim?",
+"Kim kendini olduğundan çok daha zeki sanıyor?",
+"Kimi 2 dakika dinlesen bayılırsın?",
+"Kim en ufak şeyde trip atar?",
+"Kimin özgüveni gereksiz yüksek?",
+"Kim ortamda susup sonra arkadan konuşur?",
+"Kim bir tartışmada haksızken bile haklı çıkmaya çalışır?",
+"Kimin telefonu hep elinde ama kimseye dönmez?",
+"Kim gizliden gizliye herkesi yargılıyor?",
+"Aramızda kim en çok kıskançlık yapar?",
+"Kimin ağzı en gevşek, sır tutamaz?",
+"Aramızda kim en çok ilgi manyağı?",
+"Kimin mizahı bazen fazla bayık?",
+"Kim ortamda yokken en çok lafı dönen kişi?",
+"Aramızda kim en çok bahane üretir?",
+"Kim bir işte sorumluluk almaktan kaçar?",
+"Kim en ufak şeyden alınır?",
+"Kimin karakteri ortama göre değişir?",
+"Kimle uzun yola çıkılmaz?",
+"Aramızda kim en çok dram yapar?",
+"Kim en çok 'ben haklıyım' kafasında?",
+"Kim eski sevgilisini stalklamayı hâlâ bırakmamıştır?",
+"Kimin mesajlaşma diliyle gerçekteki hali alakasız?",
+"Aramızda kim yalnız kalınca kesin DM kovalar?",
+"Aramızda kim her şeyi bildiğini sanıyor?",
+"Kim bir konuda fikri olmadan konuşmaya girer?",
+"Kimin anlattığı hikâyelerin yarısı süsleme?",
+"Aramızda kim en çok laf sokup masum takılır?",
+"Kim ortama göre taraf değiştirir?",
+"Kimin özgüveni bazen gereksiz yüksek?",
+"Aramızda kim en çok gaza gelip sonra geri vites yapar?",
+"Kim bir şeyin bokunu çıkarana kadar bırakmaz?",
+"Kimin siniri en saçma yerden bozulur?",
+"kim eşcinsel olabilir",
+"kim ilerde karşı cins ameliyatı olabilir",
+"kim mağaradan çıkmış gibi",
+"ortamda cehenneme girecek ilk kişi",
+"kim goril gibi kıllıdır",
+"kim toplum içinde rezil eder",
+"kim borçu olduğu halde ödemez",
+"kim parayı kızlara harcar",
+"karşı cinsle iletişimi en kötüdür",
+"kim daha homofobik",
+"kim daha narsist",
+"ortamdaki en büyük münafık kimdir",
+"kim çocuğunun ismini eski sevgilisinin ismini koyar",
+"ortamda birisi seni zehirleyecek olsa kim olurdu",
+"Aramızda kim en çok 'yanlış anlaşıldım' kartını oynar?",
+"Kim ortamda sessiz ama içten içe ayar olur?",
+"Kimin tepkileri bazen aşırı?",
+"Aramızda kim en çok bahane üretir?",
+"Kim kendini savunurken konuyu saptırır?",
+"Kimin yüzünden ortamda gerilim çıkmıştır?",
+"Aramızda kim en çok lafı dolandırır?",
+"Kim 'banane' deyip her şeye karışır?",
+"Kimin sabrı alkolden sonra azalır?",
+"Aramızda kim en çok kendini haklı çıkarır?",
+"Kim bir şeyi kabul etmekten özellikle kaçınır?",
+"Kimin özgüveni eleştiri gelince düşer?",
+"Aramızda kim en çok yanlış zamanda konuşur?",
+"Kim ortama göre tavır değiştirir?",
+"Kimin tepkisi bazen fazla sert?",
+"Aramızda kim en çok 'ben demiştim' der?",
+"Kim bir konuda geri adım atmaz?",
+"Kimin mimikleri her şeyi ele verir?",
+"Aramızda kim en çok ortamın havasını bozar?",
+"Kim bir tartışmada üste çıkmaya çalışır?",
+"Aramızda kim en çok dikkat çekmeye çalışır?",
+"Kim bir konuyu gereksiz uzatır?",
+"Kimin tepkisi çoğu zaman abartı?",
+"Aramızda kim en çok kendini savunur?",
+"Kim ortamda yanlış yerde ciddileşir?",
+"Kimin susması bazen daha gergin?",
+"Aramızda kim en çok laf yemiştir?",
+"Kim bir konuda net olamaz?",
+"Kimin kararları genelde son dakika değişir?",
+"Aramızda kim en çok 'boşver' deyip içten içe takar?",
+"Kim para için dostunu satma ihtimali en yüksek kişi?",
+"Aramızda kim büyük konuşup en sert düşer?",
+"Kim ileride yalnız kalma ihtimali en yüksek?",
+"Aramızda kim gücü eline geçirince değişir?",
+"Kim işine gelmeyince herkesi siler?",
+"Aramızda kim en çok arkasından konuşulandır?",
+"Kim zor durumda kalınca ilk kaçan olur?",
+"Aramızda kim en çok iki yüzlü bulunur?",
+"Kim çıkarı bitince samimiyeti de bitirir?",
+"Aramızda kim güven konusunda en riskli?",
+"Kim ileride yaptığı şeyler yüzünden linç yiyebilir?",
+"Aramızda kim en çok yanlış karar verir?",
+"Kim en yakınındakini bile yarı yolda bırakabilir?",
+"Aramızda kim yükselince eski çevresini unutur?",
+"Kim ilişkide sadakat testini veremez?",
+"Aramızda kim en çok gizli saklı iş çevirir?",
+"Kim arkamdan konuşsa şaşırmam dediğin kişi?",
+"Aramızda kim en çok egosuna yenilir?",
+"Kim bir ortamda en çok maskeyle gezer?",
+"Aramızda kim en çok kendini olduğundan iyi gösterir?",
+"Kim zor bir durumda başkasını öne atar?",
+"Aramızda kim en çok laf yapıp icraat yapmaz?",
+"Kim ileride geçmişi yüzünden başı derde girer?",
+"Aramızda kim en çok 'ben yapmam' deyip yapan?",
+"Kim güven kazanana kadar rol yapar?",
+"Aramızda kim en çok insan harcar?",
+"Kim iş ciddiye binince kaçar?",
+"Aramızda kim en çok hak ettiğinden fazlasını ister?",
+"Kim güçsüzken sessiz, güçlüyken çok konuşur?",
+"Aramızda kim ileride kendi kendini yakar?",
+"Kim sırf çıkar için ilişki kurar?",
+"Aramızda kim en çok satılmış hissi uyandırır?",
+"Kim yükselmek için her yolu dener?",
+"Aramızda kim en çok 'ben mağdurum' rolü yapar?",
+"Kim arkadan iş çevirme potansiyeli en yüksek?",
+"Aramızda kim en çok karakter sorgulatır?",
+"Kim bir gün herkesle köprüleri yakar?",
+"Aramızda kim para için gururunu en hızlı yutar?",
+"Kim internette gördüğü her şeye inanır?",
+"Aramızda kim gizlice kendini çok önemli sanıyor?",
+"Kim bir sırrı tutamayıp yanlış kişiye anlatır?",
+"Aramızda kim en kolay kandırılır?",
+"Kim tartışmada haklıyken bile saçma şekilde kaybeder?",
+"Aramızda kim yükselince eski arkadaşlarını görmezden gelir?",
+"Kim başkasının başarısını içten içe kıskanır?",
+"Aramızda kim laf yememek için susar ama kin tutar?",
+"Kim kendine yapılanı unutur gibi yapıp zamanı gelince çıkarır?",
+"Aramızda kim en çok boş vaat verir?",
+"Kim bir işte batınca suçu herkese atar?",
+"Aramızda kim en çok 'bana olmaz' deyip olan?",
+"Kim fırsat bulsa başkasının açığını kullanır?",
+"Aramızda kim kendi hatasını komik yaparak geçiştirir?",
+"Kim bir konuda rezil olduğunu inkâr eder?",
+"Aramızda kim çıkarı için duruşunu değiştirir?",
+"Kim arkadan iş çevirip yüzüne bakabilir?",
+"Aramızda kim en çok 'ben öyle biri değilim' lafını kullanır?",
+"Kim gücü yetmeyene sert, yetene yumuşak davranır?",
+
+"Aramızda kim bir gün ciddi bir belaya bulaşır?",
+"Kim yaptığı şey ortaya çıksa yüzü kızarır?",
+"Aramızda kim en çok 'keşke yapmasaydım' dedirtir?",
+"Kim birine zarar verip haklı olduğunu düşünür?",
+"Aramızda kim en çok kendini akıllı sanıp hata yapar?",
+"Kim başkasının sırrını koz olarak kullanır?",
+"Aramızda kim en çok maskeyi düşürür?",
+"Kim bir olayda mağdur rolünü iyi oynar?",
+"Aramızda kim en çok 'ben bilmem' deyip bilir?",
+"Kim en yakınındakine bile tam güvenmez?",
+
+"Aramızda kim bir gün kendi kazdığı kuyuya düşer?",
+"Kim yanlış kararını kabul etmek yerine savunur?",
+"Aramızda kim en çok 'şaka yaptım' deyip sıyrılır?",
+"Kim çıkarı bitince insan siler?",
+"Aramızda kim en çok karakter testi kaybeder?",
+"Kim bir ortamda herkes susunca rahatsız olur?",
+"Aramızda kim en çok arkasından konuşulan?",
+"Kim bir konuda net olamayıp kaçamak yapar?",
+"Aramızda kim en çok 'ben demiştim' demeyi sever?",
+"Kim bir gün herkesin güvenini kaybeder?",
+"Aramızda kim ileride büyük bir ihanete imza atar?",
+"Kim parayı bulsa geçmişini ilk siler?",
+"Aramızda kim en yakınının açığını fırsata çevirir?",
+"Kim bir gün yaptığı şey yüzünden yüzünü saklamak zorunda kalır?",
+"Aramızda kim zor bir anda başkasını satıp kurtulur?",
+"Kim güç eline geçince adalet falan dinlemez?",
+"Aramızda kim kirli bir işte adı geçse şaşırtmaz?",
+"Kim bir gün herkesin 'biz bunu yanlış tanımışız' diyeceği kişi?",
+"Aramızda kim en büyük sırrı bile işine gelince kullanır?",
+"Kim kendini kurtarmak için başkasını gözden çıkarır?",
+"Aramızda kim bir gün ciddi bir skandalla anılır?",
+"Kim yanlış yaptığı halde pişmanlık bile duymaz?",
+"Aramızda kim güveni en sert kıracak potansiyele sahip?",
+"Kim zor bir karar anında vicdanı değil kazancı seçer?",
+"Aramızda kim en çok 'bunu yapmaz' denilip yapan?",
+"Kim arkasından konuşulsa en az şaşırılan kişi?",
+"Aramızda kim yükselmek için çizgi tanımaz?",
+"Kim bir gün herkesle köprüleri yakıp tek başına kalır?",
+"Aramızda kim en çok karanlık tarafını saklıyor?",
+"Kim bir olay patlayınca 'benimle alakası yok' der ama vardır?",
+
+"Aramızda kim en ağır dost kazığını atar?",
+"Kim zor bir durumda sorumluluğu başkasına yıkar?",
+"Aramızda kim en çok kirli pazarlık yapar?",
+"Kim bir gün geçmişi yüzünden ciddi bedel öder?",
+"Aramızda kim en çok rol kesip maske değiştirir?",
+"Kim herkesin güvenini yavaş yavaş bitirir?",
+"Aramızda kim iş ciddiye binince kaçış planı yapar?",
+"Kim birinin düşüşünden gizliden sevinir?",
+"Aramızda kim 'ben masumum' deyip en masum olmayan?",
+"Kim bir gün aynaya bakmak istemez?",
+
+"Aramızda kim en çok insan harcar?",
+"Kim çıkarı için her lafı inkâr eder?",
+"Aramızda kim gelecekte yalnız kalmaya en yakın?",
+"Kim yaptığı pisliği akıllıca gizlediğini sanır?",
+"Aramızda kim en çok 'bana yakışmadı' dedirtir?",
+"Kim bir gün herkesin yüzüne bakamaz?",
+"Aramızda kim en tehlikeli sessiz?",
+"Kim zor durumda başkasını kalkan yapar?",
+"Aramızda kim en çok karakter sorgulatır?",
+"Kim dost kazığını en acımasız atan olur?"
+
+
+
+        ];
+        
+        // Oyun durumu
+        let remainingCards = [...questions];
+        let drawnCards = [];
+        
+        // DOM elementleri
+        const questionText = document.getElementById('questionText');
+        const cardArea = document.getElementById('cardArea');
+        const drawBtn = document.getElementById('drawBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const remainingCardsElement = document.getElementById('remainingCards');
+        const drawnCardsElement = document.getElementById('drawnCards');
+        const historyList = document.getElementById('historyList');
+        
+        // Kart çekme fonksiyonu
+        function drawCard() {
+            if (remainingCards.length === 0) {
+                questionText.textContent = "🎉 Tüm kartlar çekildi! Oyunu sıfırlamak için 'SIFIRLA' butonuna bas!";
+                questionText.classList.remove('empty-question');
+                drawBtn.disabled = true;
+                drawBtn.style.opacity = "0.7";
+                return;
+            }
+            
+            // Rastgele kart seç
+            const randomIndex = Math.floor(Math.random() * remainingCards.length);
+            const selectedQuestion = remainingCards[randomIndex];
+            
+            // Kartları güncelle
+            remainingCards.splice(randomIndex, 1);
+            drawnCards.push(selectedQuestion);
+            
+            // Animasyon başlat
+            cardArea.classList.add('card-flip');
+            
+            // Soruyu göster (biraz gecikmeyle)
+            setTimeout(() => {
+                questionText.textContent = `"${selectedQuestion}"`;
+                questionText.classList.remove('empty-question');
+                updateUI();
+                updateHistory();
+            }, 300);
+            
+            // Animasyonu sıfırla
+            setTimeout(() => {
+                cardArea.classList.remove('card-flip');
+            }, 600);
+        }
+        
+        // UI'ı güncelle
+        function updateUI() {
+            remainingCardsElement.textContent = remainingCards.length;
+            drawnCardsElement.textContent = drawnCards.length;
+            
+            // Sayı animasyonu
+            remainingCardsElement.style.animation = 'none';
+            drawnCardsElement.style.animation = 'none';
+            setTimeout(() => {
+                remainingCardsElement.style.animation = 'countUp 0.5s ease';
+                drawnCardsElement.style.animation = 'countUp 0.5s ease';
+            }, 10);
+        }
+        
+        // Geçmişi güncelle
+        function updateHistory() {
+            historyList.innerHTML = '';
+            
+            if (drawnCards.length === 0) {
+                historyList.innerHTML = '<div class="empty-history">Henüz soru çekilmedi</div>';
+                return;
+            }
+            
+            // Son 5 çekileni göster
+            const recentCards = drawnCards.slice(-5).reverse();
+            
+            recentCards.forEach((question, index) => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                const globalIndex = drawnCards.length - index;
+                historyItem.textContent = `${globalIndex}. ${question}`;
+                historyList.appendChild(historyItem);
+            });
+            
+            // En son ekleneni vurgula
+            if (historyList.children.length > 0) {
+                historyList.children[0].style.color = "#5B86E5";
+                historyList.children[0].style.fontWeight = "600";
+            }
+        }
+        
+        // Oyunu sıfırla
+        function resetGame() {
+            remainingCards = [...questions];
+            drawnCards = [];
+            
+            // Soruyu sıfırla
+            questionText.textContent = '"ÇEK" butonuna basarak ilk soruyu çek!';
+            questionText.classList.add('empty-question');
+            
+            // Butonu aktif et
+            drawBtn.disabled = false;
+            drawBtn.style.opacity = "1";
+            
+            // UI'ı güncelle
+            updateUI();
+            updateHistory();
+            
+            // Reset animasyonu
+            cardArea.style.animation = 'none';
+            setTimeout(() => {
+                cardArea.style.animation = 'fadeIn 0.8s ease';
+            }, 10);
+        }
+        
+        // Olay dinleyicileri
+        drawBtn.addEventListener('click', drawCard);
+        resetBtn.addEventListener('click', resetGame);
+        
+        // Klavye kısayolları
+        document.addEventListener('keydown', (e) => {
+            // Space veya Enter - Kart çek
+            if (e.code === 'Space' || e.code === 'Enter') {
+                e.preventDefault();
+                drawCard();
+            }
+            
+            // R tuşu - Sıfırla
+            if (e.code === 'KeyR' && e.ctrlKey) {
+                e.preventDefault();
+                resetGame();
+            }
+        });
+        
+        // Karta tıklayınca da çek
+        cardArea.addEventListener('click', () => {
+            if (remainingCards.length > 0) {
+                drawCard();
+            }
+        });
+        
+        // Oyunu başlat
+        updateUI();
+    </script>
+</body>
+</html>
